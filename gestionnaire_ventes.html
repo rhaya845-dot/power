@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestionnaire de Ventes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface2: #f0ede8;
+      --border: rgba(0,0,0,0.1);
+      --border2: rgba(0,0,0,0.18);
+      --text: #1a1916;
+      --text2: #6b6860;
+      --text3: #9a9890;
+      --green-bg: #eaf3de;
+      --green: #3b6d11;
+      --red-bg: #fcebeb;
+      --red: #a32d2d;
+      --amber-bg: #faeeda;
+      --amber: #854f0b;
+      --radius: 10px;
+      --radius-lg: 14px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 2rem;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+    }
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--text);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bg);
+      font-size: 17px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Layout ── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* ── Stats ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 1.75rem;
+    }
+    .stat {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.25rem;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text2);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stat-val {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .stat-val.green { color: var(--green); }
+    .stat-val.red { color: var(--red); }
+
+    /* ── Form Card ── */
+    .form-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .form-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text2);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2.5fr 1fr 1fr 1fr 0.6fr;
+      gap: 10px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text2);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      height: 38px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 0 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus {
+      border-color: var(--text);
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.06);
+    }
+    select {
+      height: 38px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 0 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    select:focus { border-color: var(--text); }
+    .form-footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .preview-badge {
+      font-size: 13px;
+      font-family: 'DM Mono', monospace;
+      padding: 4px 10px;
+      border-radius: 99px;
+      display: none;
+    }
+    .preview-badge.show { display: inline-block; }
+    .preview-badge.pos { background: var(--green-bg); color: var(--green); }
+    .preview-badge.neg { background: var(--red-bg); color: var(--red); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border2);
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s, opacity 0.12s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface2); }
+    .btn:active { opacity: 0.75; transform: scale(0.98); }
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+    .btn-primary:hover { opacity: 0.88; background: var(--text); }
+    .btn-danger {
+      background: none;
+      border: none;
+      color: var(--text3);
+      padding: 0 6px;
+      height: auto;
+      cursor: pointer;
+      font-size: 17px;
+      transition: color 0.12s;
+    }
+    .btn-danger:hover { color: var(--red); }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .toolbar input[type="text"] { max-width: 220px; }
+    .toolbar-right { margin-left: auto; display: flex; gap: 8px; }
+
+    /* ── Table ── */
+    .table-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      table-layout: fixed;
+    }
+    thead th {
+      background: var(--surface2);
+      border-bottom: 0.5px solid var(--border);
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 0.5px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg); }
+
+    .mono { font-family: 'DM Mono', monospace; font-size: 13px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-gray { background: var(--surface2); color: var(--text2); }
+
+    .profit-pos { color: var(--green); font-weight: 500; }
+    .profit-neg { color: var(--red); font-weight: 500; }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text3);
+    }
+    .empty i { font-size: 40px; margin-bottom: 10px; display: block; }
+    .empty p { font-size: 14px; }
+
+    /* ── Notification ── */
+    #notif {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--text);
+      color: var(--bg);
+      border-radius: var(--radius);
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 999;
+    }
+    #notif.show { opacity: 1; }
+
+    /* ── Responsive ── */
+    @media (max-width: 780px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      header { padding: 0 1rem; }
+      main { padding: 1rem; }
+    }
+    @media (max-width: 480px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon"><i class="ti ti-chart-bar" aria-hidden="true"></i></div>
+    Gestionnaire de Ventes
+  </div>
+  <div class="header-right">
+    <button class="btn" onclick="exportCSV()">
+      <i class="ti ti-download" aria-hidden="true"></i> Exporter CSV
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label"><i class="ti ti-package" aria-hidden="true"></i> Articles</div>
+      <div class="stat-val" id="s-count">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><i class="ti ti-shopping-cart" aria-hidden="true"></i> Coût total</div>
+      <div class="stat-val" id="s-cost">0,00 DT</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><i class="ti ti-cash" aria-hidden="true"></i> Revenus</div>
+      <div class="stat-val" id="s-rev">0,00 DT</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label"><i class="ti ti-trending-up" aria-hidden="true"></i> Bénéfice net</div>
+      <div class="stat-val green" id="s-profit">0,00 DT</div>
+    </div>
+  </div>
+
+  <!-- Formulaire -->
+  <div class="form-card">
+    <div class="form-title">
+      <i class="ti ti-plus-circle" aria-hidden="true"></i> Ajouter un article
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Nom de l'article</label>
+        <input type="text" id="f-name" placeholder="Ex : Chemise bleue" />
+      </div>
+      <div class="field">
+        <label>Catégorie</label>
+        <input type="text" id="f-cat" placeholder="Ex : Vêtements" />
+      </div>
+      <div class="field">
+        <label>Prix d'achat (DT)</label>
+        <input type="number" id="f-buy" placeholder="0.00" min="0" step="0.01" />
+      </div>
+      <div class="field">
+        <label>Prix de vente (DT)</label>
+        <input type="number" id="f-sell" placeholder="0.00" min="0" step="0.01" />
+      </div>
+      <div class="field">
+        <label>Qté</label>
+        <input type="number" id="f-qty" placeholder="1" min="1" value="1" />
+      </div>
+    </div>
+    <div class="form-footer">
+      <button class="btn btn-primary" onclick="addItem()">
+        <i class="ti ti-plus" aria-hidden="true"></i> Ajouter
+      </button>
+      <span class="preview-badge" id="f-preview"></span>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="Rechercher..." oninput="render()" />
+    <select id="filter-cat" onchange="render()">
+      <option value="">Toutes catégories</option>
+    </select>
+    <select id="sort" onchange="render()">
+      <option value="date-desc">Plus récent</option>
+      <option value="profit-desc">Meilleur bénéfice</option>
+      <option value="margin-desc">Meilleure marge</option>
+      <option value="name-asc">Nom A → Z</option>
+    </select>
+    <div class="toolbar-right">
+      <button class="btn" onclick="clearAll()" style="color:var(--red)">
+        <i class="ti ti-trash" aria-hidden="true"></i> Tout effacer
+      </button>
+    </div>
+  </div>
+
+  <!-- Tableau -->
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%">Article</th>
+          <th style="width:12%">Catégorie</th>
+          <th style="width:6%">Qté</th>
+          <th style="width:12%">Achat/u</th>
+          <th style="width:12%">Vente/u</th>
+          <th style="width:14%">Bénéfice total</th>
+          <th style="width:10%">Marge</th>
+          <th style="width:8%">Statut</th>
+          <th style="width:4%"></th>
+        </tr>
+      </thead>
+      <tbody id="tbl"></tbody>
+    </table>
+    <div id="empty" class="empty" style="display:none">
+      <i class="ti ti-package-off" aria-hidden="true"></i>
+      <p>Aucun article. Commencez par en ajouter un ci-dessus.</p>
+    </div>
+  </div>
+
+</main>
+
+<div id="notif"></div>
+
+<script>
+  // ── Données ──
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem('ventes_v2') || '[]'); } catch(e) {}
+
+  function save() {
+    try { localStorage.setItem('ventes_v2', JSON.stringify(items)); } catch(e) {}
+  }
+
+  // ── Formatage ──
+  function fmt(n) {
+    return n.toLocaleString('fr-TN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' DT';
+  }
+  function pct(n) { return (n >= 0 ? '+' : '') + n.toFixed(1) + '%'; }
+
+  // ── Notification ──
+  function notify(msg) {
+    const el = document.getElementById('notif');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // ── Aperçu marge ──
+  function updatePreview() {
+    const buy = parseFloat(document.getElementById('f-buy').value) || 0;
+    const sell = parseFloat(document.getElementById('f-sell').value) || 0;
+    const qty = parseInt(document.getElementById('f-qty').value) || 1;
+    const el = document.getElementById('f-preview');
+    if (buy > 0 && sell > 0) {
+      const profit = (sell - buy) * qty;
+      const margin = ((sell - buy) / buy) * 100;
+      el.textContent = `Bénéfice : ${fmt(profit)}  |  Marge : ${pct(margin)}`;
+      el.className = 'preview-badge show ' + (profit >= 0 ? 'pos' : 'neg');
+    } else {
+      el.className = 'preview-badge';
+    }
+  }
+  ['f-buy', 'f-sell', 'f-qty'].forEach(id =>
+    document.getElementById(id).addEventListener('input', updatePreview)
+  );
+
+  // ── Ajouter ──
+  function addItem() {
+    const name = document.getElementById('f-name').value.trim();
+    const cat  = document.getElementById('f-cat').value.trim() || 'Général';
+    const buy  = parseFloat(document.getElementById('f-buy').value);
+    const sell = parseFloat(document.getElementById('f-sell').value);
+    const qty  = parseInt(document.getElementById('f-qty').value) || 1;
+
+    if (!name || isNaN(buy) || isNaN(sell) || buy < 0 || sell < 0) {
+      alert('Veuillez remplir le nom, le prix d\'achat et le prix de vente.');
+      return;
+    }
+
+    items.push({
+      id: Date.now(),
+      name, cat, buy, sell, qty,
+      date: new Date().toLocaleDateString('fr-FR')
+    });
+    save();
+
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-buy').value  = '';
+    document.getElementById('f-sell').value = '';
+    document.getElementById('f-qty').value  = '1';
+    document.getElementById('f-preview').className = 'preview-badge';
+    document.getElementById('f-name').focus();
+
+    notify('✓ Article ajouté');
+    render();
+  }
+
+  // ── Supprimer ──
+  function deleteItem(id) {
+    if (!confirm('Supprimer cet article ?')) return;
+    items = items.filter(x => x.id !== id);
+    save();
+    notify('Article supprimé');
+    render();
+  }
+
+  // ── Tout effacer ──
+  function clearAll() {
+    if (items.length === 0) return;
+    if (!confirm('Effacer tous les articles ?')) return;
+    items = [];
+    save();
+    notify('Liste effacée');
+    render();
+  }
+
+  // ── Stats ──
+  function updateStats(data) {
+    const count  = data.reduce((a, x) => a + x.qty, 0);
+    const cost   = data.reduce((a, x) => a + x.buy * x.qty, 0);
+    const rev    = data.reduce((a, x) => a + x.sell * x.qty, 0);
+    const profit = rev - cost;
+
+    document.getElementById('s-count').textContent  = count;
+    document.getElementById('s-cost').textContent   = fmt(cost);
+    document.getElementById('s-rev').textContent    = fmt(rev);
+    const pel = document.getElementById('s-profit');
+    pel.textContent = fmt(profit);
+    pel.className   = 'stat-val ' + (profit >= 0 ? 'green' : 'red');
+  }
+
+  // ── Catégories filtre ──
+  function updateCatFilter() {
+    const cats = [...new Set(items.map(x => x.cat))].sort();
+    const sel  = document.getElementById('filter-cat');
+    const val  = sel.value;
+    sel.innerHTML = '<option value="">Toutes catégories</option>';
+    cats.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c; o.textContent = c;
+      sel.appendChild(o);
+    });
+    if (cats.includes(val)) sel.value = val;
+  }
+
+  // ── Rendu ──
+  function render() {
+    updateCatFilter();
+
+    const q    = document.getElementById('search').value.toLowerCase();
+    const cat  = document.getElementById('filter-cat').value;
+    const sort = document.getElementById('sort').value;
+
+    let data = items.filter(x =>
+      (!q   || x.name.toLowerCase().includes(q) || x.cat.toLowerCase().includes(q)) &&
+      (!cat || x.cat === cat)
+    );
+
+    if      (sort === 'profit-desc') data.sort((a, b) => (b.sell - b.buy) * b.qty - (a.sell - a.buy) * a.qty);
+    else if (sort === 'margin-desc') data.sort((a, b) => (b.buy > 0 ? (b.sell - b.buy) / b.buy : 0) - (a.buy > 0 ? (a.sell - a.buy) / a.buy : 0));
+    else if (sort === 'name-asc')   data.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+    else                            data.sort((a, b) => b.id - a.id);
+
+    updateStats(data);
+
+    const tbl   = document.getElementById('tbl');
+    const empty = document.getElementById('empty');
+
+    if (data.length === 0) {
+      tbl.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    tbl.innerHTML = data.map(x => {
+      const profit = (x.sell - x.buy) * x.qty;
+      const margin = x.buy > 0 ? ((x.sell - x.buy) / x.buy) * 100 : 0;
+      const pos    = profit >= 0;
+      return `<tr>
+        <td title="${x.name}"><strong style="font-weight:500">${x.name}</strong><br><span style="font-size:11px;color:var(--text3)">${x.date}</span></td>
+        <td><span class="badge badge-gray">${x.cat}</span></td>
+        <td class="mono">${x.qty}</td>
+        <td class="mono">${fmt(x.buy)}</td>
+        <td class="mono">${fmt(x.sell)}</td>
+        <td class="mono ${pos ? 'profit-pos' : 'profit-neg'}">${pos ? '+' : ''}${fmt(profit)}</td>
+        <td class="mono" style="color:var(--${pos ? 'green' : 'red'})">${pct(margin)}</td>
+        <td><span class="badge badge-${pos ? 'green' : 'red'}">${pos ? 'Profit' : 'Perte'}</span></td>
+        <td><button class="btn-danger" onclick="deleteItem(${x.id})" title="Supprimer"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── Export CSV ──
+  function exportCSV() {
+    if (items.length === 0) { alert('Aucun article à exporter.'); return; }
+    const rows = [['Article','Catégorie','Qté','Achat/u (DT)','Vente/u (DT)','Bénéfice total (DT)','Marge (%)','Date']];
+    items.forEach(x => {
+      const profit = ((x.sell - x.buy) * x.qty).toFixed(2);
+      const margin = x.buy > 0 ? ((x.sell - x.buy) / x.buy * 100).toFixed(1) : '0';
+      rows.push([x.name, x.cat, x.qty, x.buy.toFixed(2), x.sell.toFixed(2), profit, margin, x.date]);
+    });
+    const csv  = rows.map(r => r.map(c => `"${c}"`).join(';')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a    = document.createElement('a');
+    a.href     = URL.createObjectURL(blob);
+    a.download = 'ventes_' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+    notify('✓ Fichier CSV exporté');
+  }
+
+  // ── Entrée clavier ──
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.activeElement !== document.getElementById('search')) {
+      addItem();
+    }
+  });
+
+  // ── Init ──
+  render();
+</script>
+</body>
+</html>
